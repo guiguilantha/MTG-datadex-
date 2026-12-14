@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Liste des extensions Magic: The Gathering disponibles.">
+    <title>Toutes les extensions · Datadex Magic</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <a class="back-link" href="/">← Retour à l’accueil</a>
+            <p class="label">Magic: The Gathering</p>
+            <h1>Toutes les extensions</h1>
+            <p>Choisissez une extension pour parcourir son catalogue de cartes.</p>
+        </header>
+        <section class="results" aria-label="Liste des extensions">
+            <div class="all-sets-grid">
+                {{range .Sets}}
+                <a class="set-card" href="/set/{{.Code}}">
+                    <span class="set-card-icon">{{if .IconURI}}<img src="{{.IconURI}}" alt="" loading="lazy">{{else}}✦{{end}}</span>
+                    <span class="set-card-name">{{.Name}}</span>
+                    <span class="set-card-meta">{{.Released}} · {{.CardCount}} cartes</span>
+                </a>
+                {{end}}
+            </div>
+        </section>
+        <footer>Datadex Magic · données et illustrations fournies par Scryfall</footer>
+    </main>
+</body>
+</html>

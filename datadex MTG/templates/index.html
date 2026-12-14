@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explorez les extensions et cartes Magic: The Gathering avec Scryfall.">
+    <title>Datadex Magic</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <div>
+                <p class="label">Magic: The Gathering · Scryfall</p>
+                <h1>Datadex Magic</h1>
+                <p>Choisissez une extension pour parcourir toutes ses cartes, ou recherchez une carte dans le catalogue.</p>
+            </div>
+        </header>
+        <section class="results" aria-labelledby="extensions-title">
+            <div class="carousel-heading">
+                <div>
+                    <p class="label">Parcourir</p>
+                    <h2 id="extensions-title">Extensions récentes</h2>
+                </div>
+                <div class="carousel-actions">
+                    <a class="all-sets-link" href="/sets">Toutes les extensions →</a>
+                </div>
+            </div>
+            {{if .Sets}}
+            <div class="set-carousel" id="set-carousel" aria-label="Carrousel des extensions">
+                {{range .Sets}}
+                <a class="set-card" href="/set/{{.Code}}">
+                    {{if .CoverURI}}<img class="set-card-cover" src="{{.CoverURI}}" alt="" loading="lazy">{{end}}
+                    <span class="set-card-name">{{.Name}}</span>
+                    <span class="set-card-meta">{{.Released}} · {{.CardCount}} cartes</span>
+                </a>
+                {{end}}
+            </div>
+            {{else}}
+            <p class="message">Les extensions sont momentanément indisponibles.</p>
+            {{end}}
+        </section>
+
+        <section class="results all-cards-section" aria-labelledby="all-cards-title">
+            <div>
+                <p class="label">Catalogue complet</p>
+                <h2 id="all-cards-title">Toutes les cartes</h2>
+                <p>Explorez l’ensemble des cartes papier disponibles dans le catalogue Scryfall.</p>
+            </div>
+            <a class="all-cards-link" href="/?per_page=all">Voir toutes les cartes <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="results search-results" aria-labelledby="results-title">
+            <h2 id="results-title" class="section-title">Rechercher dans le catalogue</h2>
+            <form class="search-form book-search-form" action="/" method="get" role="search">
+                <fieldset class="form-leaf">
+                    <legend>Identifier une carte</legend>
+                    <label for="card-search">Nom de la carte</label>
+                    <input id="card-search" type="search" name="q" value="{{.Query}}" placeholder="Ex. : L’Anneau Unique">
+                    <label for="color-filter">Couleur</label>
+                    <select id="color-filter" name="color">
+                        <option value="">Toutes les couleurs</option>
+                        <option value="W"{{if eq .Color "W"}} selected{{end}}>Blanc</option>
+                        <option value="U"{{if eq .Color "U"}} selected{{end}}>Bleu</option>
+                        <option value="B"{{if eq .Color "B"}} selected{{end}}>Noir</option>
+                        <option value="R"{{if eq .Color "R"}} selected{{end}}>Rouge</option>
+                        <option value="G"{{if eq .Color "G"}} selected{{end}}>Vert</option>
+                        <option value="C"{{if eq .Color "C"}} selected{{end}}>Incolore</option>
+                    </select>
+                </fieldset>
+                <fieldset class="form-leaf">
+                    <legend>Affiner la recherche</legend>
+                    <label for="rarity-filter">Rareté</label>
+                    <select id="rarity-filter" name="rarity">
+                        <option value="">Toutes les raretés</option>
+                        <option value="common"{{if eq .Rarity "common"}} selected{{end}}>Commune</option>
+                        <option value="uncommon"{{if eq .Rarity "uncommon"}} selected{{end}}>Peu commune</option>
+                        <option value="rare"{{if eq .Rarity "rare"}} selected{{end}}>Rare</option>
+                        <option value="mythic"{{if eq .Rarity "mythic"}} selected{{end}}>Mythique</option>
+                    </select>
+                    <label for="page-size">Cartes par page</label>
+                    <select id="page-size" name="per_page">
+                        <option value="20"{{if eq .PerPage "20"}} selected{{end}}>20 cartes</option>
+                        <option value="50"{{if eq .PerPage "50"}} selected{{end}}>50 cartes</option>
+                        <option value="100"{{if eq .PerPage "100"}} selected{{end}}>100 cartes</option>
+                        <option value="all"{{if eq .PerPage "all"}} selected{{end}}>Toutes les cartes</option>
+                    </select>
+                </fieldset>
+                <button type="submit">Ouvrir le catalogue</button>
+            </form>
+            {{if .ShowCards}}
+            <div class="results-header">
+                <h2>{{if .Query}}Résultats pour « {{.Query}} »{{else}}Résultats de recherche{{end}}</h2>
+                <span>{{if .TotalCards}}{{.FirstResult}}–{{.LastResult}} sur {{.TotalCards}} cartes{{else}}0 carte{{end}}</span>
+            </div>
+            {{if not .Cards}}<p class="message">Aucune carte trouvée. Modifiez les filtres.</p>{{else}}
+            <div class="unit-list">
+                {{range .Cards}}
+                <a class="unit-link" href="/card/{{.ID}}"><article class="unit card-tile">
+                    {{with index .ImageURIs "small"}}<img class="card-thumb" src="{{.}}" alt="">{{end}}
+                    <div class="unit-heading"><div><h3>{{.Name}}</h3><p>{{.TypeLine}} · {{.SetName}}</p></div><strong class="mana-cost" aria-label="Coût de mana">{{range manaSymbols .ManaCost}}{{if .URI}}<img class="mana-symbol" src="{{.URI}}" alt="{{.Code}}" title="{{.Code}}">{{else}}<span>{{.Code}}</span>{{end}}{{end}}</strong></div>
+                </article></a>
+                {{end}}
+            </div>
+            {{if gt .TotalPages 1}}
+            <nav class="pagination" aria-label="Pages des résultats">
+                {{if .HasPrevPage}}<a class="pagination-link" href="/?q={{.Query | urlquery}}&color={{.Color | urlquery}}&rarity={{.Rarity | urlquery}}&per_page={{.PerPage}}&page={{.PrevPage}}" aria-label="Page précédente">← Précédent</a>{{end}}
+                <span>Page {{.Page}} sur {{.TotalPages}}</span>
+                {{if .HasNextPage}}<a class="pagination-link" href="/?q={{.Query | urlquery}}&color={{.Color | urlquery}}&rarity={{.Rarity | urlquery}}&per_page={{.PerPage}}&page={{.NextPage}}" aria-label="Page suivante">Suivant →</a>{{end}}
+            </nav>
+            {{end}}
+            {{end}}
+            {{end}}
+        </section>
+        <footer>Datadex Magic · données et illustrations fournies par Scryfall</footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Fiche Magic: The Gathering de {{.Name}}.">
+    <title>{{.Name}} · Datadex Magic</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <a class="back-link" href="/">← Retour aux cartes</a>
+            <p class="label">{{.SetName}} · {{.Rarity}}</p>
+            <h1>{{.Name}}</h1>
+            <p>{{.TypeLine}} · Coût de mana : {{if .ManaCost}}<span class="mana-cost">{{range manaSymbols .ManaCost}}{{if .URI}}<img class="mana-symbol" src="{{.URI}}" alt="{{.Code}}" title="{{.Code}}">{{else}}<span>{{.Code}}</span>{{end}}{{end}}</span>{{else}}aucun{{end}}</p>
+        </header>
+        <section class="card-detail" aria-label="Fiche de {{.Name}}">
+            {{if .ImageURIs}}<img class="card-art" src="{{index .ImageURIs "normal"}}" alt="Illustration de {{.Name}}">{{else if .CardFaces}}
+                {{range .CardFaces}}{{with index .ImageURIs "normal"}}<img class="card-art" src="{{.}}" alt="Illustration de {{$.Name}}">{{end}}{{end}}
+            {{end}}
+            <div class="card-info">
+                <section class="datasheet-section"><h2>Texte de la carte</h2>
+                    {{if .OracleText}}<p class="oracle-text">{{.OracleText}}</p>{{else if .CardFaces}}{{range .CardFaces}}<div class="face-text"><h3>{{.Name}} <span class="mana-cost">{{range manaSymbols .ManaCost}}{{if .URI}}<img class="mana-symbol" src="{{.URI}}" alt="{{.Code}}">{{else}}<span>{{.Code}}</span>{{end}}{{end}}</span></h3><p class="oracle-text">{{.TypeLine}}</p><p class="oracle-text">{{.OracleText}}</p></div>{{end}}{{else}}<p class="empty-data">Aucun texte de règle.</p>{{end}}
+                </section>
+                <section class="datasheet-section"><h2>Édition</h2><dl class="card-meta">
+                    <div><dt>Édition</dt><dd>{{.SetName}} ({{.Set}})</dd></div>
+                    <div><dt>Numéro</dt><dd>{{.CollectorNumber}}</dd></div>
+                    <div><dt>Rareté</dt><dd>{{.Rarity}}</dd></div>
+                    <div><dt>Coût converti</dt><dd>{{.CMC}}</dd></div>
+                    {{if .ReleasedAt}}<div><dt>Sortie</dt><dd>{{.ReleasedAt}}</dd></div>{{end}}
+                    {{if .Language}}<div><dt>Langue de l’impression</dt><dd>{{.Language}}</dd></div>{{end}}
+                    {{if .Artist}}<div><dt>Illustration</dt><dd>{{.Artist}}</dd></div>{{end}}
+                    {{if .Power}}<div><dt>Force / Endurance</dt><dd>{{.Power}} / {{.Toughness}}</dd></div>{{end}}
+                    {{with index .Prices "usd"}}<div><dt>Prix indicatif (USD)</dt><dd>{{.}} $</dd></div>{{end}}
+                    {{with index .Prices "eur"}}<div><dt>Prix indicatif (EUR)</dt><dd>{{.}} €</dd></div>{{end}}
+                </dl></section>
+                {{if .Prints}}<section class="datasheet-section printings-section"><h2>Éditions et impressions ({{len .Prints}})</h2><div class="printings-grid">
+                    {{range .Prints}}<a class="printing" href="/card/{{.ID}}">
+                        {{if .ImageURIs}}{{with index .ImageURIs "small"}}<img src="{{.}}" alt="">{{end}}{{else}}{{if .CardFaces}}{{with index (index .CardFaces 0).ImageURIs "small"}}<img src="{{.}}" alt="">{{end}}{{end}}{{end}}
+                        <span class="printing-details"><strong>{{.SetName}}</strong><span>{{.Set}} · #{{.CollectorNumber}}</span><span>{{.ReleasedAt}} · {{.Language}}</span><span class="printing-price">{{with index .Prices "eur"}}{{.}} €{{else}}{{with index .Prices "usd"}}{{.}} ${{else}}Prix indisponible{{end}}{{end}}</span></span>
+                    </a>{{end}}
+                </div></section>{{end}}
+                                {{if .FlavorText}}<section class="datasheet-section"><h2>Texte d’ambiance</h2><blockquote class="flavor-text">{{.FlavorText}}</blockquote></section>{{end}}
+                {{if .ColorIdentity}}<section class="datasheet-section"><h2>Identité couleur</h2><ul class="keywords">{{range .ColorIdentity}}<li>{{.}}</li>{{end}}</ul></section>{{end}}
+                {{if .Legalities}}<section class="datasheet-section"><h2>Légalité par format</h2><dl class="card-meta legalities">
+                    {{with index .Legalities "standard"}}<div><dt>Standard</dt><dd>{{legality .}}</dd></div>{{end}}
+                    {{with index .Legalities "pioneer"}}<div><dt>Pioneer</dt><dd>{{legality .}}</dd></div>{{end}}
+                    {{with index .Legalities "modern"}}<div><dt>Modern</dt><dd>{{legality .}}</dd></div>{{end}}
+                    {{with index .Legalities "commander"}}<div><dt>Commander</dt><dd>{{legality .}}</dd></div>{{end}}
+                    {{with index .Legalities "legacy"}}<div><dt>Legacy</dt><dd>{{legality .}}</dd></div>{{end}}
+                    {{with index .Legalities "pauper"}}<div><dt>Pauper</dt><dd>{{legality .}}</dd></div>{{end}}
+                </dl></section>{{end}}
+            </div>
+        </section>
+        <footer>Datadex Magic · données et illustrations fournies par Scryfall</footer>
+    </main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Toutes les cartes de l’extension {{.Set.Name}}.">
+    <title>{{.Set.Name}} · Datadex Magic</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="header set-header">
+            <a class="back-link" href="/">← Retour aux extensions</a>
+            <div class="set-title-row">
+                {{if .Set.IconURI}}<img class="set-title-icon" src="{{.Set.IconURI}}" alt="">{{end}}
+                <div>
+                    <p class="label">Extension · {{.Set.Released}}</p>
+                    <h1>{{.Set.Name}}</h1>
+                    <p>{{.Set.CardCount}} cartes dans l’extension</p>
+                </div>
+            </div>
+        </header>
+        <section class="results" aria-labelledby="results-title">
+            <h2 class="section-title" id="results-title">Cartes de {{.Set.Name}}</h2>
+            <form class="search-form book-search-form set-search" action="/set/{{.Set.Code}}" method="get" role="search">
+                <fieldset class="form-leaf">
+                    <legend>Dans cette extension</legend>
+                    <label for="set-card-search">Nom de la carte</label>
+                    <input id="set-card-search" type="search" name="q" value="{{.Query}}" placeholder="Rechercher une carte…">
+                    <label for="set-color-filter">Couleur</label>
+                    <select id="set-color-filter" name="color">
+                        <option value="">Toutes les couleurs</option>
+                        <option value="W"{{if eq .Color "W"}} selected{{end}}>Blanc</option>
+                        <option value="U"{{if eq .Color "U"}} selected{{end}}>Bleu</option>
+                        <option value="B"{{if eq .Color "B"}} selected{{end}}>Noir</option>
+                        <option value="R"{{if eq .Color "R"}} selected{{end}}>Rouge</option>
+                        <option value="G"{{if eq .Color "G"}} selected{{end}}>Vert</option>
+                        <option value="C"{{if eq .Color "C"}} selected{{end}}>Incolore</option>
+                    </select>
+                </fieldset>
+                <fieldset class="form-leaf">
+                    <legend>Rareté</legend>
+                    <label for="set-rarity-filter">Niveau de rareté</label>
+                    <select id="set-rarity-filter" name="rarity">
+                        <option value="">Toutes les raretés</option>
+                        <option value="common"{{if eq .Rarity "common"}} selected{{end}}>Commune</option>
+                        <option value="uncommon"{{if eq .Rarity "uncommon"}} selected{{end}}>Peu commune</option>
+                        <option value="rare"{{if eq .Rarity "rare"}} selected{{end}}>Rare</option>
+                        <option value="mythic"{{if eq .Rarity "mythic"}} selected{{end}}>Mythique</option>
+                    </select>
+                    <p class="form-note">Choisis les filtres puis ouvre le catalogue.</p>
+                </fieldset>
+                <button type="submit">Appliquer les filtres</button>
+            </form>
+            <div class="results-header">
+                <h2>{{if or .Query .Color .Rarity}}{{if .Query}}Résultats pour « {{.Query}} »{{else}}Résultats filtrés{{end}}{{else}}Catalogue complet{{end}}</h2>
+                <span>{{len .Cards}} cartes</span>
+            </div>
+            {{if not .Cards}}<p class="message">Aucune carte trouvée dans cette extension.</p>{{else}}
+            <div class="unit-list">
+                {{range .Cards}}
+                <a class="unit-link" href="/card/{{.ID}}" data-collector-number="{{.CollectorNumber}}"><article class="unit card-tile">
+                    {{with index .ImageURIs "small"}}<img class="card-thumb" src="{{.}}" alt="">{{end}}
+                    <div class="unit-heading"><div><h3>{{.Name}}</h3><p>{{.TypeLine}} · #{{.CollectorNumber}}</p></div><strong class="mana-cost" aria-label="Coût de mana">{{range manaSymbols .ManaCost}}{{if .URI}}<img class="mana-symbol" src="{{.URI}}" alt="{{.Code}}" title="{{.Code}}">{{else}}<span>{{.Code}}</span>{{end}}{{end}}</strong></div>
+                </article></a>
+                {{end}}
+            </div>{{end}}
+        </section>
+        <footer>Datadex Magic · données et illustrations fournies par Scryfall</footer>
+    </main>
+</body>
+</html>
